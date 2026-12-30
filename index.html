@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f1420">
+  <title>Hey Hunter · Bursa Ev Ekranı</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=Fraunces:opsz,wght@9..144,900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <section class="left">
+      <div class="top"><div id="clock">--:--</div><div id="date"></div></div>
+      <div class="bottom"><div id="greet"></div></div>
+    </section>
+    <section class="assistant">
+      <div class="top"><h1 id="title"><img src="assets/hunter-logo.png" alt="Hunter"></h1></div>
+      <div class="bottom">
+        <span id="status" role="status">Hazır</span>
+        <div class="ask"><select id="vakit" aria-label="Vakit seç"><option value="">……</option><option value="Fajr">Sabah</option><option value="Dhuhr">Öğle</option><option value="Asr">İkindi</option><option value="Maghrib">Akşam</option><option value="Isha">Yatsı</option></select><span>vaktine ne kadar var?</span><button id="askPrayer" type="button">Sor</button></div>
+        <button id="askWeather" type="button">Yarın hava kaç derece?</button>
+        <div id="answer" aria-live="polite" tabindex="0"></div>
+        <form id="form" hidden>
+          <input id="q" placeholder="Sorunuzu yazın" autocomplete="off" enterkeyhint="send">
+          <button type="submit">Sor</button>
+        </form>
+        <div class="controls">
+          <button id="start" class="primary" aria-pressed="false">Başlat</button>
+          <button id="mic" hidden>Mikrofon</button>
+          <button id="type">Yaz</button>
+          <button id="key">Anahtar</button>
+        </div>
+      </div>
+    </section>
+    <section class="right">
+      <div class="prayers"><ol id="prayers"></ol><div id="countdown">Vakitler yükleniyor</div></div>
+      <div class="weather">
+        <b id="temp">–°</b>
+        <span><span id="sky">Hava bekleniyor</span><br><span id="city">Bursa</span></span>
+      </div>
+    </section>
+  </main>
+  <div id="toast" role="status" hidden></div>
+  <div id="warn" role="alert" hidden></div>
+  <script src="app.js"></script>
+  <script src="voice.js"></script>
+  <script src="extra.js"></script>
+</body>
+</html>
