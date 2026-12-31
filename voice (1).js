@@ -1,5 +1,5 @@
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-const WAKE = /(?:^|\s)(?:hey|hei|hay|ey|hi)?[\s,]*(?:hunter|hunt[ae]r|hant[ıiea]r|hantör|antır|handır|hanter)(?![a-zçğıöşü])[\s,.!?]*/i;
+const WAKE = /(?:^|\s)(?:hey|hei|hay|ey|hi)?[\s,]*(?:hunter|hunt[ae]r|hant[ıiea]r|hantör|antır|handır|hanter|huntır|hander|anter)(?![a-zçğıöşü])[\s,.!?]*/i;
 let rec = null, on = false, mode = 'wake', busy = false, waitTimer, talk = 0, errors = 0;
 
 const status = t => { $('status').textContent = t; };
@@ -61,29 +61,64 @@ function say(text, done) {
   speechSynthesis.speak(u);
 }
 
+// Sesli komut anlama: vakit, saat, hava
+const komutCevabi = (() => {
+  const lower = t => t.toLocaleLowerCase('tr-TR');
+  const VAKIT = [['Fajr', /imsak|sahur|sabah/], ['Sunrise', /güneş/], ['Dhuhr', /öğle/],
+    ['Asr', /ikindi/], ['Maghrib', /akşam|iftar/], ['Isha', /yats[ıi]/]];
+
+  function weather(q) {
+    const w = window.weatherCache;
+    if (/yarın/.test(q)) {
+      const d = w?.daily;
+      const i = d?.time?.indexOf(dayKey(new Date(trNow().getTime() + 864e5))) ?? -1;
+      return i < 0 ? 'Yarınki hava bilgisi henüz gelmedi.'
+        : `Yarın Bursa ${SKY[d.weather_code[i]] || 'değişken'}, en düşük ${Math.round(d.temperature_2m_min[i])}, en yüksek ${Math.round(d.temperature_2m_max[i])} derece.`;
+    }
+    const c = w?.current;
+    return c ? `Bursa'da hava ${SKY[c.weather_code] || 'değişken'}, ${Math.round(c.temperature_2m)} derece.`
+      : 'Hava bilgisi henüz gelmedi.';
+  }
+
+  function prayer(q) {
+    let key = VAKIT.find(([, re]) => re.test(q))?.[0];
+    const general = /ezan|namaz|vakit|vakt/.test(q);
+    if (!general && !(key && /ne kadar|kaç|ne zaman/.test(q))) return null;
+    const s = window.latestSchedule;
+    if (!s) return 'Namaz vakitleri henüz yüklenmedi.';
+    const now = trNow();
+    const nowSec = now.getUTCHours() * 3600 + now.getUTCMinutes() * 60 + now.getUTCSeconds();
+    key = key || ORDER.find(k => k !== 'Sunrise' && toMin(s.list[k]) * 60 > nowSec) || 'Fajr';
+    let time = s.list[key], left = toMin(time) * 60 - nowSec, day = '';
+    if (left <= 0) {
+      time = (s.nextList || s.list)[key];
+      left = 86400 - nowSec + toMin(time) * 60;
+      day = 'Yarınki ';
+    }
+    const name = key === 'Fajr' ? 'Sabah' : NAMES[key];
+    return `${day}${name} vaktine ${formatDiff(left)} var. Saat ${time}.`;
+  }
+
+  function answer(text) {
+    const q = lower(text);
+    if (/hava|derece|sıcaklık|yağmur|kar yağ|güneşli/.test(q)) return weather(q);
+    const p = prayer(q);
+    if (p) return p;
+    if (/saat.*kaç/.test(q)) return `Saat ${trNow().toISOString().slice(11, 16)}.`;
+    return null;
+  }
+
+  return answer;
+})();
+
 function localCommand(raw) {
-  const q = raw.toLocaleLowerCase('tr-TR').replace(/[?.!,]/g, '');
-  if (/saat.*kaç/.test(q)) {
-    const n = trNow().toISOString().slice(11, 16);
-    return `Saat ${n}.`;
-  }
-  if (/yarın.*(hava|derece)|hava.*yarın/.test(q)) {
-    const d = window.weatherCache?.daily;
-    if (d?.temperature_2m_max?.[1] == null) return 'Yarınki hava verisi henüz gelmedi.';
-    return `Yarın Bursa'da hava ${SKY[d.weather_code[1]] || 'değişken'}, en düşük ${Math.round(d.temperature_2m_min[1])}, en yüksek ${Math.round(d.temperature_2m_max[1])} derece.`;
-  }
-  if (/hava|kaç derece|sıcaklık/.test(q)) {
-    const c = window.weatherCache?.current;
-    if (!c) return 'Hava durumu henüz yüklenmedi.';
-    return `Bursa'da şu an hava ${SKY[c.weather_code] || 'bilinmiyor'}, ${Math.round(c.temperature_2m)} derece.`;
-  }
-  return null;
+  return komutCevabi(raw);
 }
 
 function handleQuestion(text) {
   clearTimeout(waitTimer);
   mode = 'wake';
-  const reply = localCommand(text) || 'Bunu anlayamadım. Saati, namaz vaktini ya da hava durumunu sorabilirsin.';
+  const reply = komutCevabi(text) || localCommand(text) || 'Bunu anlayamadım. Saati, namaz vaktini ya da hava durumunu sorabilirsin.';
   show(`${text}\n\n${reply}`);
   say(reply);
 }
