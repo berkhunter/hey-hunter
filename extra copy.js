@@ -43,7 +43,7 @@ function showTomorrow() {
 $('toast').onclick = () => { $('toast').hidden = true; };
 
 // "Öğle ezanı kaçta" → saati ve kalan süreyi göster
-const PRAYER_WORDS = [['Fajr', /imsak|sahur|sabah (ezan|namaz)/], ['Sunrise', /güneş/], ['Dhuhr', /öğle/],
+const PRAYER_WORDS = [['Fajr', /imsak|sahur|sabah (ezan|namaz|vakt)/], ['Sunrise', /güneş/], ['Dhuhr', /öğle/],
   ['Asr', /ikindi/], ['Maghrib', /akşam|iftar/], ['Isha', /yatsı/]];
 const PRAYER_Q = /((öğle|ikindi|akşam|yatsı|sabah) (ezan|namaz|vakt)|imsak|iftar|sahur|ezan).*(kaçta|ne zaman|ne kadar)/;
 function prayerAnswer(text) {
