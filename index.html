@@ -8,17 +8,18 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600&family=Fraunces:opsz,wght@9..144,900&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Fraunces:opsz,wght@9..144,900&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main>
-    <section class="left">
+  <main class="container-fluid"><div class="row g-2 h-100">
+    <div class="col-12 col-sm-4 cell"><section class="left">
       <div class="top"><div id="clock">--:--</div><div id="date"></div></div>
       <div class="bottom"><div id="greet"></div></div>
-    </section>
-    <section class="assistant">
-      <div class="top"><h1 id="title"><img src="assets/hunter-logo.png" alt="Hunter"></h1></div>
+    </section></div>
+    <div class="col-12 col-sm-4 cell"><section class="assistant">
+      <div class="top"><h1 id="title"><img src="assets/hunter-wordmark.png" alt="Hunter"><small>by</small></h1></div>
       <div class="bottom">
         <span id="status" role="status">Hazır</span>
         <div class="ask"><select id="vakit" aria-label="Vakit seç"><option value="">……</option><option value="Fajr">Sabah</option><option value="Dhuhr">Öğle</option><option value="Asr">İkindi</option><option value="Maghrib">Akşam</option><option value="Isha">Yatsı</option></select><span>vaktine ne kadar var?</span><button id="askPrayer" type="button">Sor</button></div>
@@ -30,20 +31,21 @@
         </form>
         <div class="controls">
           <button id="start" class="primary" aria-pressed="false">Başlat</button>
-          <button id="mic" hidden>Mikrofon</button>
-          <button id="type">Yaz</button>
-          <button id="key">Anahtar</button>
+          <button id="mic" type="button" aria-label="Mikrofon" title="Mikrofon" hidden></button>
+          <button id="type" type="button" aria-label="Yazarak sor" title="Yazarak sor"></button>
+          <button id="key" type="button" aria-label="API anahtarı" title="API anahtarı"></button>
         </div>
       </div>
-    </section>
-    <section class="right">
+    </section></div>
+    <div class="col-12 col-sm-4 cell"><section class="right">
       <div class="prayers"><ol id="prayers"></ol><div id="countdown">Vakitler yükleniyor</div></div>
       <div class="weather">
         <b id="temp">–°</b>
-        <span><span id="sky">Hava bekleniyor</span><br><span id="city">Bursa</span></span>
+        <span><span id="sky">Hava bekleniyor</span><span id="city">Bursa</span></span>
+        <img class="gs" src="assets/galatasaray_logo.png" alt="Galatasaray" width="20" height="20">
       </div>
-    </section>
-  </main>
+    </section></div>
+  </div></main>
   <div id="toast" role="status" hidden></div>
   <div id="warn" role="alert" hidden></div>
   <script src="app.js"></script>
